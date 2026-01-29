@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chill Study Zone</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* --- THIẾT LẬP CƠ BẢN --- */
+        :root {
+            --bg-color-1: #ff9a9e;
+            --bg-color-2: #fad0c4;
+            --bg-color-3: #a18cd1;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-color: #4a4a4a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng nền chuyển động */
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- KHUNG KÍNH (GLASSMORPHISM) --- */
+        .container {
+            position: relative;
+            width: 90%;
+            max-width: 1000px;
+            height: 85vh;
+            background: var(--glass-bg);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        /* --- CỘT TRÁI: TIMER & TODO --- */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .timer-card, .todo-card {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* ĐỒNG HỒ POMODORO */
+        .timer-display {
+            font-size: 4rem;
+            font-weight: 600;
+            text-align: center;
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            background: #fff;
+            color: #555;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #f0f0f0;
+        }
+
+        button.active {
+            background: #ff9a9e;
+            color: white;
+        }
+
+        /* TODO LIST */
+        .todo-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255,255,255,0.6);
+            outline: none;
+        }
+
+        ul {
+            list-style: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        li {
+            background: rgba(255,255,255,0.3);
+            margin-bottom: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        li.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        li:hover {
+            background: rgba(255,255,255,0.6);
+        }
+
+        /* --- CỘT PHẢI: VIDEO & VISUAL --- */
+        .right-panel {
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            background: black;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            opacity: 0.8; /* Làm video tối đi một chút để đỡ chói */
+        }
+
+        .overlay-text {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        /* RESPONSIVE CHO ĐIỆN THOẠI */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 90vh;
+            }
+            .right-panel {
+                height: 300px;
+                order: -1; /* Đưa video lên đầu */
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="timer-card">
+                <h3><i class="fas fa-clock"></i> Pomodoro Timer</h3>
+                <div class="timer-display" id="time">25:00</div>
+                <div class="timer-controls">
+                    <button onclick="startTimer()">Start</button>
+                    <button onclick="pauseTimer()">Pause</button>
+                    <button onclick="resetTimer()">Reset</button>
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button onclick="setMode(25)" class="active" id="btn-focus">Focus</button>
+                    <button onclick="setMode(5)" id="btn-break">Break</button>
+                </div>
+            </div>
+
+            <div class="todo-card">
+                <h3><i class="fas fa-list-check"></i> Mục tiêu hôm nay</h3>
+                <div class="todo-input-group">
+                    <input type="text" id="taskInput" placeholder="Nhập môn học/bài tập...">
+                    <button onclick="addTask()"><i class="fas fa-plus"></i></button>
+                </div>
+                <ul id="taskList">
+                    </ul>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <iframe 
+                src="https://www.youtube.com/embed/jfKfPfyJRdk?autoplay=1&mute=1&controls=1&loop=1" 
+                title="Lofi Girl Radio" 
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                allowfullscreen>
+            </iframe>
+            <div class="overlay-text">
+                <h2>Keep Going</h2>
+                <p>Mọi nỗ lực đều sẽ được đền đáp.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIC ĐỒNG HỒ POMODORO ---
+        let timeLeft = 25 * 60;
+        let timerId = null;
+        let isRunning = false;
+
+        const timeDisplay = document.getElementById('time');
+
+        function updateDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.title = `${minutes}:${seconds} - Chill Study`;
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerId = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateDisplay();
+                    } else {
+                        clearInterval(timerId);
+                        isRunning = false;
+                        alert("Hết giờ! Hãy nghỉ ngơi chút nhé.");
+                        // Âm thanh thông báo có thể thêm ở đây
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            // Mặc định reset về 25 hoặc 5 tùy theo mode đang chọn (để đơn giản ta reset về text hiện tại)
+            // Logic đơn giản:
+            const mode = document.getElementById('btn-focus').classList.contains('active') ? 25 : 5;
+            timeLeft = mode * 60;
+            updateDisplay();
+        }
+
+        function setMode(minutes) {
+            pauseTimer();
+            timeLeft = minutes * 60;
+            updateDisplay();
+            
+            // Đổi style button
+            document.getElementById('btn-focus').classList.toggle('active', minutes === 25);
+            document.getElementById('btn-break').classList.toggle('active', minutes === 5);
+        }
+
+        // --- LOGIC TO-DO LIST ---
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            if (taskText === "") return;
+
+            const li = document.createElement('li');
+            li.innerHTML = `<span>${taskText}</span> <i class="fas fa-trash" style="color: #ff6b6b;" onclick="this.parentElement.remove()"></i>`;
+            
+            li.addEventListener('click', function(e) {
+                if(e.target.tagName !== 'I') {
+                    this.classList.toggle('completed');
+                }
+            });
+
+            taskList.appendChild(li);
+            taskInput.value = "";
+        }
+
+        // Thêm task bằng phím Enter
+        taskInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // --- KHỞI TẠO BAN ĐẦU ---
+        // Video YouTube mặc định mute để trình duyệt cho phép autoplay. 
+        // Bạn hãy bấm vào loa trên video để nghe nhạc nhé.
+    </script>
+</body>
+</html>
